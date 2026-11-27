@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>House of Cards</title>
+<style>
+@font-face{font-family:HocTitle;src:url(fonts/title.otf)}
+@font-face{font-family:HocButton;src:url(fonts/button.ttf)}
+@font-face{font-family:HocName;src:url(fonts/name.ttf)}
+@font-face{font-family:HocPara;src:url(fonts/para.ttf)}
+@font-face{font-family:HocText;src:url(fonts/text.ttf)}
+:root{--r:#d0102c;--k:#15151a;--bg:#faf7f2}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--bg);color:var(--k);font:18px HocText,Arial,sans-serif;font-synthesis:none}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+#bg i{position:absolute;bottom:-80px;font-style:normal;opacity:.14;animation:fl linear infinite}
+#bg i.r{color:var(--r)}#bg i.b{color:var(--k)}
+@keyframes fl{to{transform:translateY(-120vh) rotate(360deg)}}
+main{position:relative;max-width:1100px;margin:auto;padding:20px;min-height:100vh}
+main.c{display:flex;flex-direction:column;justify-content:center}
+h1{font:400 clamp(64px,15vw,170px)/1 HocTitle,Georgia,serif;text-align:center;color:var(--r);margin-bottom:24px}
+h1.sm{font-size:clamp(44px,8vw,80px)}
+h2,h3,h4{font-family:HocTitle,Georgia,serif;font-weight:400}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px;margin:10px 0 28px}
+.tile{background:#fff;border:3px solid var(--k);border-radius:18px;padding:26px 16px;text-align:center;cursor:pointer;transition:.2s}
+.tile:hover{border-color:var(--r);transform:translateY(-6px)}
+.tile .big{font-size:84px;line-height:1.1}.tile .big.r{color:var(--r)}.tile h2{font-size:32px}
+.row{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}
+.btn{background:var(--r);color:#fff;border:2px solid var(--r);border-radius:10px;padding:11px 24px;font:400 18px HocButton,Arial,sans-serif;cursor:pointer;transition:.15s}
+.btn:hover{background:#a50c22;border-color:#a50c22}
+.btn.k{background:var(--k);border-color:var(--k)}.btn.k:hover{background:#000}
+.btn.ghost{background:#fff;color:var(--k);border-color:var(--k)}.btn.ghost:hover{background:var(--k);color:#fff}
+.panel{background:#fff;border:2px solid var(--k);border-radius:14px;padding:20px;margin:12px 0}
+.form{max-width:360px;margin:0 auto;display:grid;gap:12px}
+input{padding:12px;border-radius:10px;border:2px solid var(--k);background:#fff;color:var(--k);font:16px HocText,Arial,sans-serif;width:100%}
+input:focus{outline:none;border-color:var(--r)}hr{border:0;border-top:2px solid #ddd}
+.lob{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:760px){.lob{grid-template-columns:1fr}}
+.code{font:400 72px HocTitle,Georgia,serif;color:var(--r);letter-spacing:12px;text-align:center}
+.pr{padding:9px 14px;margin:6px 0;background:var(--bg);border-radius:8px;animation:pop .3s}
+#msgs{height:250px;overflow:auto;margin-bottom:10px;font-size:14px}#msgs p{margin:4px 0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.top b{font:400 32px HocTitle,Georgia,serif;color:var(--r)}
+.pps{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.pp{padding:8px 14px;border-radius:12px;background:#fff;border:2px solid var(--k);display:flex;flex-direction:column;align-items:center;min-width:92px}.pp small{opacity:.7}
+.pp.turn{border-color:var(--r);background:#ffe9ec;animation:pulse 1.2s infinite}.pp.out{opacity:.5}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #d0102c33}}
+.table{margin:16px 0;min-height:230px;border-radius:100px/50px;background:var(--k);border:6px solid var(--r);color:#fff;padding:22px;text-align:center}
+.plays,.piles{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:8px 0}.pl,.pcol{display:flex;flex-direction:column;align-items:center;gap:4px}.pl em{font-size:12px;color:#ff8a9a;font-style:normal}
+.nm{font-family:HocName,HocText,Arial,sans-serif}.rules p,.rules li{font-family:HocPara,HocText,Arial,sans-serif;line-height:1.5}.msg{min-height:24px;margin-top:6px}.st{text-align:center;margin:8px 0}
+.card{width:clamp(50px,8vw,68px);aspect-ratio:2/3;background:#fff;color:var(--k);border:1px solid #bbb;border-radius:8px;display:inline-flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:4px 6px;font:400 clamp(16px,2.8vw,22px) HocText,Arial,sans-serif;transition:.15s;user-select:none}
+.card.red{color:var(--r)}.card .su{align-self:flex-end;font-size:1.5em;line-height:1}
+.card.joker{background:#fff;color:var(--r);font:400 10px HocText,Arial,sans-serif;border:2px solid var(--r)}.card.joker b:first-child{font-size:28px}
+.card.back{background:repeating-linear-gradient(45deg,var(--r),var(--r) 6px,#9d0c21 6px 12px);border:3px solid #fff}
+.card.new{animation:deal .45s both}@keyframes deal{from{transform:translate(-120px,-160px) rotate(-90deg) scale(.4);opacity:0}}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+.hand{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;padding:28px 0 8px}
+.card.ok{cursor:pointer}.card.ok:hover{transform:translateY(-14px)}.card.sel{transform:translateY(-24px);outline:3px solid var(--r)}
+.card[draggable=true]{cursor:grab}.pick{cursor:pointer;animation:pulse 1.2s infinite;border-radius:8px}
+.card.wildc{outline:3px solid #ffd54a;transform:rotate(-8deg)}.hr{margin:8px 0}.mini{display:flex;flex-wrap:wrap;gap:3px}.mini .card{width:38px;font-size:13px;padding:2px 4px}
+.ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:5;padding:16px}
+.ov .panel{max-width:680px;max-height:90vh;overflow:auto;text-align:center}.ov .card{margin:4px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,100px);background:var(--k);color:#fff;padding:12px 22px;border-radius:10px;transition:.3s;z-index:9}#toast.on{transform:translate(-50%,0)}
+.rules h3{font-size:40px;color:var(--r);margin:0 0 6px}.rules h4{font-size:24px;margin:18px 0 4px}.rules p{margin:6px 0;max-width:75ch}.rules li{margin:5px 0 5px 22px}
+.ex{display:inline-flex;flex-direction:column;align-items:center;gap:6px;margin:12px 18px 6px 0;position:relative}.ex .cs{display:flex;gap:4px}.ex .card{width:50px;font-size:16px}.ex small{font-size:12px;text-align:center;max-width:210px}
+.bd{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;color:#fff;font:400 13px HocText,Arial;display:grid;place-items:center;font-style:normal}.bd.y{background:var(--k)}.bd.n{background:var(--r)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div id="bg"></div><main id="app"></main><div id="toast"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $=s=>document.querySelector(s),SU=['S','H','D','C'],SY={S:'♠',H:'♥',D:'♦',C:'♣'},RK={11:'J',12:'Q',13:'K',14:'A'},rk=r=>RK[r]||r;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const GM={ace:{n:'ACE',i:'♠',c:''},rummy:{n:'RUMMY',i:'♥',c:'r'},five:{n:'5 CARDS',i:'♦',c:'r'}};
+const sock=io(),tok=localStorage.hoc||(localStorage.hoc=Math.random().toString(36).slice(2)),qs=new URLSearchParams(location.search).get('room');
+let S=null,sel=null,pg=0,seen=new Set(),ord=[],dg=null,jk=null;
+document.getElementById('bg').innerHTML=Array.from({length:26},(_,i)=>`<i class="${i%4==1||i%4==2?'r':'b'}" style="left:${Math.random()*100}%;font-size:${30+Math.random()*60}px;animation-duration:${14+Math.random()*20}s;animation-delay:-${Math.random()*30}s">${'♠♥♦♣'[i%4]}</i>`).join('');
+/* sound */
+let ac;const snd=(f,d=.12,t='sine',v=.08,dl=0)=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),T=ac.currentTime+dl;o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.0001,T+d);o.connect(g);g.connect(ac.destination);o.start(T);o.stop(T+d)}catch(e){}};
+const sfx={click:()=>snd(520,.06,'triangle'),card:()=>{snd(200,.07,'square',.04);snd(110,.1,'sawtooth',.03,.03)},turn:()=>{snd(660,.1);snd(880,.16,'sine',.08,.1)},win:()=>[523,659,784,1047].forEach((f,i)=>snd(f,.3,'triangle',.1,i*.12))};
+document.addEventListener('click',()=>sfx.click(),true);
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)};
+const app=(h,c)=>{const a=$('#app');a.dataset.m='';a.className=c?'c':'';a.innerHTML=h};
+/* cards */
+const cd=(c,x='',at='')=>{if(!c)return'';const n=c.id&&!seen.has(c.id)?' new':'';return c.j?`<div class="card joker ${x}${n}" ${at}><b>★</b><b>JOKER</b></div>`:`<div class="card ${c.s==='H'||c.s==='D'?'red':''} ${x}${n}" ${at}><b>${rk(c.r)}</b><b class="su">${SY[c.s]}</b></div>`};
+const srt=h=>[...h].sort((a,b)=>(a.j?9:SU.indexOf(a.s))-(b.j?9:SU.indexOf(b.s))||(b.r||0)-(a.r||0));
+/* rules */
+const RKI={A:14,K:13,Q:12,J:11},pcd=t=>t==='*'?{j:1}:{r:RKI[t.slice(0,-1)]||+t.slice(0,-1),s:t.slice(-1)};
+const ex=(s,ok,cap)=>`<div class="ex"><div class="cs">${s.split(' ').map(t=>cd(pcd(t))).join('')}</div><small>${cap}</small>${ok===undefined?'':`<i class="bd ${ok?'y':'n'}">${ok?'✓':'✕'}</i>`}</div>`;
+const RT={
+ace:`<h3>ACE</h3><p>A shedding game for 2 to 8 players. Get rid of every card before anyone else. The last player still holding cards loses.</p>
+<h4>Setup</h4><p>One standard 52 card deck, no jokers. All cards are dealt one at a time around the table, so hands differ by at most one card. Card order from high to low: A K Q J 10 9 8 7 6 5 4 3 2. Suits do not rank above each other.</p>${ex('AS KS QS 10S 5S 2S',undefined,'High to low')}
+<h4>A round</h4><p>The leader plays any card. Its suit becomes the led suit. Play then moves in seat order, and only players who still hold cards take part. In the very first round the holder of the A♠ must lead with it. In later rounds the leader is decided by the previous round.</p>
+<h4>Following suit</h4><p>If you hold a card of the led suit you must play one. You choose which. A lower card keeps you safe if someone cannot follow. A higher card wins you the lead if everyone follows, which lets you control the next round.</p>
+<h4>When everyone follows</h4><p>After the last player follows suit, all cards of the round are discarded. The player who played the highest led suit card leads the next round.</p>${ex('5H KH 9H',1,'All follow ♥. The K♥ player leads next')}
+<h4>When someone cannot follow</h4><p>A player with no card of the led suit plays any card as a penalty. The round stops at once, and players after them do not play. The highest card of the led suit takes every card on the table, including the penalty card, into their hand and leads the next round. The penalty card itself never counts as the highest.</p>${ex('5H KH 2C',0,'2♣ is the penalty. The K♥ player takes all three cards')}
+<h4>Going out</h4><p>When a round is settled, anyone with an empty hand is out. They finish in that order and become spectators who can see every hand. A player who played their last card can still be forced back in if they held the highest card and someone else was void, because they must take the pile. If the next leader is already out, the next player with cards leads.</p>
+<h4>End of game</h4><p>The game ends when only one player still holds cards. That player loses. The final order is shown. The host can then continue, which puts the A♠ in the loser's hand so they lead first, or start a fresh game.</p>`,
+rummy:`<h3>RUMMY</h3><p>A set building game for 2 to 8 players. Arrange 13 cards into four groups, one of which must be an original set, then declare.</p>
+<h4>Setup</h4><p>Three decks, each with 2 jokers, so 162 cards. Every player gets 13 cards. One card is turned face up to start the discard pile. The rest is the face down deck. After the deal a wild joker rank is chosen at random and kept secret.</p>
+<h4>Your turn</h4><p>Draw one card, either the top of the deck or the top of the discard pile, then discard one card. You always end your turn with 13 cards. If the deck runs out, the discard pile is shuffled into a new deck, keeping its top card.</p>
+<h4>Arranging your hand</h4><p>Drag a card onto another card to move it, or tap a card and use the arrow buttons. Sort puts the hand back in suit order. You can rearrange at any time, even when it is not your turn.</p>
+<h4>The four groups</h4><p>A winning hand is exactly 13 cards: one 4 card run, two 3 card groups and one triplet. A run is consecutive cards of one suit. The Ace counts high or low, so A K Q J and 4 3 2 A are valid, but a run cannot wrap around, so K A 2 is not.</p>${ex('AS KS QS JS',1,'4 card run')}${ex('4H 3H 2H AH',1,'Ace low')}${ex('3S 2S AS KS',0,'No wrap around')}
+<p>Each 3 card group is either a 3 card run or a special set, which is three identical cards, the same rank and the same suit. Jokers are not allowed in a special set.</p>${ex('4C 5C 6C',1,'3 card run')}${ex('KD AD 2D',0,'No wrap around')}${ex('QH QH QH',1,'Special set')}
+<p>The triplet is three cards of one rank in three different suits.</p>${ex('3S 3C 3H',1,'Triplet')}${ex('4D 4S 4D',0,'Repeated suit')}
+<h4>Jokers and the wild joker</h4><p>The printed jokers and every card of the wild joker rank can stand in for any card in runs and triplets. They cannot be used in a special set.</p>${ex('5C * 7C',1,'The joker stands in for 6♣')}
+<h4>Original set</h4><p>An original set uses no jokers and no wild stand ins. A run made only of natural cards counts, and so does a special set. A triplet never counts. Your winning hand needs at least one original set.</p>
+<h4>Revealing the wild joker</h4><p>The wild joker is the card shown next to the piles. It stays face down until you hold an original set. The check runs when cards are dealt and after each discard. When a player unlocks it, everyone sees a notice, but only that player sees the card. At game over it is shown to all.</p>
+<h4>Declaring</h4><p>There are three ways to finish. At the start of your turn, press Declare if your 13 cards already form the winning groups. After drawing, select the card to throw away and press Declare. Or discard normally, and if the remaining 13 cards win, the game ends for you automatically. A wrong declaration changes nothing and you can keep playing.</p>
+<h4>End of game</h4><p>Finished players become spectators and see every hand. The game goes on until one player is left. The order of finishing is shown at the end, and the last player loses.</p>`,
+five:`<h3>5 CARDS</h3><p>A fast matching game for 2 or more players. Empty your hand first. The last player holding cards loses.</p>
+<h4>Setup</h4><p>The number of decks grows with the players: one deck plus 2 jokers, 54 cards, for every 5 players. Each player gets 5 cards. One non joker card is turned face up as the starting top card. The remaining cards form the face down deck.</p>
+<h4>Your turn</h4><p>Play a card that matches the top card by suit or by value. The card you play becomes the new top card. Turns go around the table in order.</p>${ex('7H',undefined,'Top card')}${ex('KH',1,'Same suit')}${ex('7S',1,'Same value')}${ex('4C',0,'No match')}
+<h4>No playable card</h4><p>If nothing in your hand can be played you draw one card from the deck and your turn ends, even if the new card could be played. You cannot draw while you hold a playable card. If the deck is empty the discard pile is shuffled into a new deck, keeping the top card. If there is nothing to draw, your turn is skipped.</p>
+<h4>Joker</h4><p>A joker can be played at any time. After you play it, a picker shows every legal choice as a card: any rank of the top card's suit, or the same rank in another suit. Your pick becomes the new top card.</p>${ex('*',1,'Wild')}
+<h4>End of game</h4><p>When you play your last card you win and become a spectator who can see every hand. The game continues until one player is left. That player loses.</p>`,
+room:`<h3>ROOMS</h3><h4>Creating a room</h4><p>Pick a game on the home page, enter your name and create a room. You become the host. Share the 4 letter room code or copy the invite link from the lobby.</p>
+<h4>Lobby</h4><p>Up to 8 players can join. Everyone in the lobby can chat. The host starts the game once at least 2 players are connected. Players who are offline when the game starts are removed.</p>
+<h4>Host controls</h4><p>After a game the host chooses to play again or go back to the lobby. The host can also end a game at any time. In ACE the host picks between continuing with the loser leading and a fresh game.</p>
+<h4>Rejoining</h4><p>If you close the page or lose your connection, open the site again in the same browser and you return to your seat. A room is kept for 10 minutes after the last player disconnects.</p>`};
+let rt='ace';
+function rules(t){rt=t||rt;app(`<h1 class="sm">Rules</h1><div class="row">${[['ace','ACE'],['rummy','RUMMY'],['five','5 CARDS'],['room','ROOMS']].map(([k,n])=>`<button class="btn ${k===rt?'':'ghost'}" onclick="rules('${k}')">${n}</button>`).join('')}</div><div class="panel rules">${RT[rt]}</div><div class="row"><button class="btn k" onclick="home()">Back</button></div>`)}
+/* pages */
+function home(){pg=0;app(`<h1>House of Cards</h1><div class="tiles">${Object.entries(GM).map(([k,v])=>`<div class="tile" onclick="pick('${k}')"><div class="big ${v.c}">${v.i}</div><h2>${v.n}</h2></div>`).join('')}</div><div class="row"><button class="btn k" onclick="pick(0)">Join with code</button><button class="btn ghost" onclick="rules()">Rules</button></div>`,1)}
+function pick(g){pg=g;app(`<h1 class="sm">${g?GM[g].n:'Join room'}</h1><div class="form"><input id="nm" placeholder="Your name" maxlength="14" value="${esc(localStorage.hocn||'')}">${g?'<button class="btn" onclick="mk()">Create room</button><hr>':''}<input id="cd" placeholder="Room code" maxlength="4" value="${esc(qs||'')}" style="text-transform:uppercase"><button class="btn k" onclick="jn()">Join room</button><button class="btn ghost" onclick="home()">Back</button></div>`,1)}
+const nmv=()=>{const n=$('#nm').value.trim()||'Player';localStorage.hocn=n;return n};
+const mk=()=>sock.emit('create',{name:nmv(),game:pg,token:tok},r=>r&&r.err&&toast(r.err));
+const jn=()=>sock.emit('join',{name:nmv(),code:$('#cd').value,token:tok},r=>r.err&&toast(r.err));
+const st=m=>sock.emit('start',{mode:m}),act=o=>sock.emit('act',o),say=()=>{const i=$('#ci');if(i.value.trim())sock.emit('chat',i.value);i.value=''};
+const cp=()=>{navigator.clipboard.writeText(location.origin+'/?room='+S.code);toast('Link copied')};
+const lv=()=>{sock.emit('leave');localStorage.removeItem('hocroom');S=null;history.replaceState(0,'','/');home()};
+function pc(id){const g=S.g;
+ if(S.game==='rummy'){sel=sel===id?null:id;return render()}
+ if(g.turn!==S.me)return toast('Not your turn');
+ const c=g.hand.find(x=>x.id===id);if(S.game==='five'&&c.j){jk=id;return render()}act({t:'play',id})}
+const jp=(s,r)=>{act({t:'play',id:jk,s,r});jk=null};
+const dp=t=>{if(dg===null||dg===t)return;const a=ord.indexOf(dg),b=ord.indexOf(t);ord.splice(a,1);ord.splice(b,0,dg);dg=null;render()};
+const mv=d=>{const i=ord.indexOf(sel),j=i+d;if(i<0||j<0||j>=ord.length)return;[ord[i],ord[j]]=[ord[j],ord[i]];render()};
+function lobby(){const a=$('#app');if(a.dataset.m!=='l'){a.dataset.m='l';a.className='';a.innerHTML=`<h1 class="sm">${GM[S.game].n}</h1><div class="lob"><div class="panel"><div class="code">${S.code}</div><div class="row"><button class="btn ghost" onclick="cp()">Copy link</button></div><div id="pl"></div><div id="ctl" class="row"></div></div><div class="panel"><div id="msgs"></div><div class="row" style="flex-wrap:nowrap"><input id="ci" placeholder="Message" onkeydown="event.key=='Enter'&&say()"><button class="btn" onclick="say()">Send</button></div></div></div>`}
+ $('#pl').innerHTML=S.players.map(p=>`<div class="pr">${p.id===S.host?'👑':'♠'} <span class="nm">${esc(p.name)}</span>${p.id===S.me?' (you)':''}${p.on?'':' · offline'}</div>`).join('');
+ $('#ctl').innerHTML=(S.me===S.host?'<button class="btn" onclick="st()">Start</button>':'<span>Waiting for host</span>')+'<button class="btn ghost" onclick="lv()">Leave</button>';
+ const m=$('#msgs'),b=m.scrollTop+m.clientHeight>=m.scrollHeight-30;m.innerHTML=S.chat.map(c=>`<p><b class="nm">${esc(c.n)}:</b> ${esc(c.t)}</p>`).join('');if(b)m.scrollTop=1e9}
+function game(){const a=$('#app');a.dataset.m='g';a.className='';const g=S.g,N=id=>'<span class="nm">'+esc(S.players.find(p=>p.id===id).name)+'</span>',ov=S.phase==='over',my=g.turn===S.me&&!ov,sp=g.fin.includes(S.me)&&!ov,host=S.me===S.host,ls=ov&&g.rank[g.rank.length-1],rm=S.game==='rummy';
+ let hand=g.hand;if(rm){ord=ord.filter(id=>hand.some(c=>c.id===id));srt(hand).forEach(c=>{if(!ord.includes(c.id))ord.push(c.id)});hand=ord.map(id=>hand.find(c=>c.id===id));if(!ord.includes(sel))sel=null}else hand=srt(hand);
+ let h=`<div class="top"><b>${GM[S.game].n}</b><span>Room ${S.code}</span><span class="row" style="margin:0">${host?'<button class="btn ghost" onclick="sock.emit(\'lobby\')">End game</button>':''}<button class="btn ghost" onclick="lv()">Leave</button></span></div><div class="pps">`+g.order.map(id=>{const f=g.fin.includes(id);return`<div class="pp ${g.turn===id&&!ov?'turn':''} ${f&&!ov?'out':''}">${N(id)}${id===S.me?' ★':''}<small>${id===ls?'💀':f?'🏆 #'+(g.fin.indexOf(id)+1):g.counts[id]}</small></div>`}).join('')+'</div><div class="table">';
+ if(S.game==='ace')h+=(g.led?`<div>Suit ${SY[g.led]}</div>`:'')+'<div class="plays">'+g.plays.map(p=>`<div class="pl"><small>${N(p.pid)}</small>${cd(p.c)}${p.pen?'<em>penalty</em>':''}</div>`).join('')+'</div>';
+ else{const d=my&&(S.game==='five'||g.ph==='draw');h+=`<div class="piles"><div class="pcol"><div class="card back ${d?'pick':''}" ${d?`onclick="act({t:'draw',from:'stock'})"`:''}></div><small>${g.stock}</small></div><div class="pcol">${S.game==='five'?cd({s:g.top.s,r:g.top.r}):`<div class="${d?'pick':''}" ${d?`onclick="act({t:'draw',from:'pile'})"`:''}>${cd(g.top)}</div>`}</div>${rm?`<div class="pcol" style="margin-left:18px">${g.wc?cd(g.wc,'wildc'):'<div class="card back wildc"><b style="margin:auto;font-size:30px;color:#fff">?</b></div>'}</div>`:''}</div>`;}
+
+ h+=`<div class="msg">${esc(g.msg||'')}</div></div>`;
+ if(ov)h+=`<div class="panel"><h2>Game over</h2>${g.rank.map((id,i)=>`<p>${i+1}. ${N(id)}${i==g.rank.length-1?' 💀':''}</p>`).join('')}<div class="row">${host?(S.game==='ace'?'<button class="btn" onclick="st(\'continue\')">Continue (loser starts)</button><button class="btn k" onclick="st(\'fresh\')">Fresh game</button>':'<button class="btn" onclick="st()">Play again</button>')+'<button class="btn ghost" onclick="sock.emit(\'lobby\')">Lobby</button>':'<span>Waiting for host</span>'}</div></div>`;
+ if(!ov){h+=`<div class="st">${sp?'Spectating':my?'Your turn'+(rm?(g.ph==='draw'?': draw':': discard'):''):N(g.turn)+'’s turn'}</div>`;
+  if(!sp)h+=`<div class="hand">${hand.map(c=>cd(c,(sel===c.id?'sel ':'')+(my||rm?'ok':''),`onclick="pc(${c.id})"`+(rm?` draggable="true" ondragstart="dg=${c.id}" ondragover="event.preventDefault()" ondrop="dp(${c.id})"`:''))).join('')}</div>`;
+  if(rm&&!sp)h+=`<div class="row"><button class="btn ghost" onclick="ord=[];render()">Sort</button>${sel?'<button class="btn ghost" onclick="mv(-1)">◀</button><button class="btn ghost" onclick="mv(1)">▶</button>':''}${my&&g.ph==='disc'&&sel?`<button class="btn" onclick="act({t:'discard',id:sel});sel=null">Discard</button>`:''}${my&&(g.ph==='draw'||sel)?`<button class="btn k" onclick="act({t:'declare',id:sel});sel=null">Declare</button>`:''}</div>`}
+ if(g.hands&&(sp||ov))h+='<div class="panel">'+g.order.filter(i=>g.hands[i].length).map(i=>`<div class="hr"><b>${N(i)}</b><div class="mini">${srt(g.hands[i]).map(c=>cd(c)).join('')}</div></div>`).join('')+'</div>';
+ if(jk&&S.game==='five'&&my){const T=g.top,o=[];for(let r=2;r<=14;r++)o.push([T.s,r]);SU.filter(s=>s!==T.s).forEach(s=>o.push([s,T.r]));
+  h+=`<div class="ov"><div class="panel"><div>${o.map(([s,r])=>cd({s,r},'ok',`onclick="jp('${s}',${r})"`)).join('')}</div><div class="row"><button class="btn ghost" onclick="jk=null;render()">Cancel</button></div></div></div>`}
+ a.innerHTML=h;hand.forEach(c=>seen.add(c.id));(g.plays||[]).forEach(p=>seen.add(p.c.id))}
+const render=()=>S&&(S.phase==='lobby'?lobby():game());
+sock.on('err',toast);
+sock.on('state',v=>{const o=S;S=v;localStorage.hocroom=v.code;history.replaceState(0,'','?room='+v.code);
+ if(v.g&&o&&o.g){if(v.phase==='play'&&v.g.turn===v.me&&(o.g.turn!==v.me||o.phase!=='play'))sfx.turn();if(JSON.stringify(o.g.counts)!==JSON.stringify(v.g.counts))sfx.card();if(!o.g.fin.includes(v.me)&&v.g.fin.includes(v.me)&&v.phase==='play')sfx.win()}
+ if(v.phase==='over'&&(!o||o.phase!=='over'))sfx.win();if(v.phase!=='play'){sel=null;ord=[]}if(!v.g||v.g.turn!==v.me)jk=null;
+ if(o&&o.phase==='lobby'&&v.phase==='play')seen.clear();render()});
+sock.on('connect',()=>{const c=localStorage.hocroom;if(c&&(!qs||qs===c.toUpperCase()))sock.emit('join',{code:c,token:tok,name:localStorage.hocn},r=>{if(r.err){localStorage.removeItem('hocroom');S||(qs?pick(0):home())}})});
+qs?pick(0):home();
+</script></body></html>
